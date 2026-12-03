@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRIFT DISTRICT — DREAMWAVE RETRO STREET RACING | AENROX STUDIOS</title>
+  <meta
+    name="description"
+    content="DRIFT DISTRICT by AENROX STUDIOS. Playable 3D Dreamwave Retro-Noir street racing across Midnight Motel Bay, Outrun Canyon 1984, and Neo-Shinjuku 1989 with real-time wet reflections and synthwave soundtrack."
+  />
+  <style>
+    :root {
+      --bg: #05020d;
+      --surface: rgba(14, 7, 30, 0.84);
+      --pink: #ff2e93;
+      --cyan: #00f0ff;
+      --amber: #ffb703;
+      --violet: #9333ea;
+      --text: #fff5fc;
+      --muted: #b5a8d1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(122, 18, 86, 0.35), transparent 48%),
+        radial-gradient(circle at 85% 22%, rgba(0, 240, 255, 0.14), transparent 42%),
+        #05020d;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Subtle VHS scanlines across page */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+    }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 3, 18, 0.82);
+      border-bottom: 1px solid rgba(255, 46, 147, 0.32);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: 2.6px;
+      font-size: 13px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--pink), var(--cyan));
+      box-shadow: 0 0 14px var(--pink);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--pink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.14s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    .btn-play {
+      background: linear-gradient(110deg, #ff2e93, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 0 32px rgba(255, 46, 147, 0.55);
+    }
+
+    .btn-cyan {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1.5px solid rgba(0, 240, 255, 0.55);
+      color: var(--cyan);
+    }
+
+    /* FULL-BLEED DREAMWAVE HERO */
+    .hero {
+      position: relative;
+      min-height: 82vh;
+      display: flex;
+      align-items: flex-end;
+      border-bottom: 2px solid rgba(255, 46, 147, 0.45);
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: contrast(1.06) saturate(1.1);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, #05020d 4%, rgba(5, 2, 13, 0.72) 45%, rgba(5, 2, 13, 0.32) 100%),
+        linear-gradient(to right, rgba(5, 2, 13, 0.88) 0%, rgba(5, 2, 13, 0.35) 55%, transparent 100%);
+    }
+
+    .vhs-corner {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: rgba(255, 200, 232, 0.85);
+      text-shadow: 0 0 12px var(--pink);
+      z-index: 2;
+    }
+
+    .vhs-timer {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan);
+      z-index: 2;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 64px 20px 56px;
+    }
+
+    .edition-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(255, 46, 147, 0.16);
+      border: 1px solid rgba(255, 46, 147, 0.65);
+      color: #ff9ed2;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(46px, 8.5vw, 88px);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.96;
+      letter-spacing: 3px;
+      color: #fff4fb;
+      text-shadow: 0 0 28px rgba(255, 46, 147, 0.8), 0 0 60px rgba(147, 51, 234, 0.55);
+    }
+
+    .hero-sub {
+      max-width: 640px;
+      margin: 16px 0 28px;
+      color: #e4d9fa;
+      font-size: 16px;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 64px 20px;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 900;
+      font-style: italic;
+      margin-bottom: 24px;
+      text-shadow: 0 0 20px rgba(255, 46, 147, 0.35);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 46, 147, 0.28);
+      border-left: 3px solid var(--pink);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card.cyan {
+      border-color: rgba(0, 240, 255, 0.28);
+      border-left-color: var(--cyan);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 900;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .card p { color: var(--muted); font-size: 14px; }
+
+    .ost-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      background: linear-gradient(120deg, rgba(255, 46, 147, 0.14), rgba(0, 240, 255, 0.08));
+      border: 1px solid rgba(255, 46, 147, 0.4);
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .shot {
+      background: #0c0618;
+      border: 1px solid rgba(255, 46, 147, 0.38);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+    }
+
+    .shot-cap {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd4eb;
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 46, 147, 0.28);
+      padding: 32px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer span { color: var(--pink); font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="nav-bar">
+    <div class="nav-inner">
+      <a class="brand" href="#top"><span class="brand-mark"></span> AENROX STUDIOS</a>
+      <nav class="nav-links">
+        <a href="#worlds">3 Retro Worlds</a>
+        <a href="#garage">4 Cars</a>
+        <a href="#soundtrack">Soundtrack</a>
+        <a href="#screens">Gallery</a>
+        <a class="btn btn-play" style="padding:9px 18px;font-size:12px" href="./play/">PLAY NOW ▶</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="top" class="hero">
+    <img class="hero-bg" src="./assets/hero.jpg" alt="DRIFT DISTRICT Dreamwave Retro-Noir Coupe Drifting" />
+    <div class="hero-scrim"></div>
+    <div class="vhs-corner">PLAY ▶ // DREAMWAVE CH-04</div>
+    <div class="vhs-timer">SP 00:03:02 • STEREO</div>
+    <div class="hero-content">
+      <div class="edition-pill">RETRO-NOIR 3D STREET RACING • BROWSER + ANDROID</div>
+      <h1>DRIFT DISTRICT</h1>
+      <p class="hero-sub">
+        Burn rubber through rain-soaked 1980s neon streets powered by real Rapier 3D drift physics,
+        live planar wet-asphalt reflections, moving storm-cloud skies, and a dual synthwave soundtrack.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-play" href="./play/">PLAY IN BROWSER ▶</a>
+        <a class="btn btn-cyan" href="#worlds">EXPLORE 3 DISTRICTS</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="worlds" class="section">
+    <div class="section-tag">3 RADICALLY DIFFERENT ENVIRONMENTS</div>
+    <h2>THREE RETRO WORLDS</h2>
+    <div class="grid-3">
+      <article class="card">
+        <div class="card-meta">WORLD 01 // 1986 COASTAL</div>
+        <h3>MIDNIGHT MOTEL BAY</h3>
+        <p>
+          Mirror-wet waterfront strip overlooking an open bay skyline, lined with glowing 2-story retro motels,
+          towering VACANCY signs, Starlite Drive-In Cinema, palms, and the steel-truss Synth Bridge.
+        </p>
+      </article>
+      <article class="card cyan">
+        <div class="card-meta">WORLD 02 // 1984 VECTOR VALLEY</div>
+        <h3>OUTRUN CANYON 1984</h3>
+        <p>
+          High-speed blacktop highways cutting across a glowing magenta laser-grid desert flanked by faceted
+          wireframe synthwave mountains and a towering striped 1984 Outrun sun.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-meta">WORLD 03 // 1989 DOWNTOWN</div>
+        <h3>NEO-SHINJUKU 1989</h3>
+        <p>
+          Dense cyberpunk skyscraper canyon illuminated by hanging vertical neon blade signs, double-decker
+          expressways, laser sky pillars, and vivid wet-puddle street reflections.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="garage" class="section" style="padding-top:16px">
+    <div class="section-tag">UNLOCKED FROM LAUNCH</div>
+    <h2>FOUR RETRO SUPER MACHINES</h2>
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-meta">255 KM/H • GT COUPE</div>
+        <h3>SPECTRE 86</h3>
+        <p>Rain-soaked dreamwave GT coupe built for deep crimson-lit powerslides.</p>
+      </div>
+      <div class="card cyan">
+        <div class="card-meta">274 KM/H • TWIN-STRAKE</div>
+        <h3>DIABLO 89</h3>
+        <p>Razor-low 80s Italian wedge exotic with side intake strakes and blistering straightaway punch.</p>
+      </div>
+      <div class="card">
+        <div class="card-meta">248 KM/H • TOUGE ROTARY</div>
+        <h3>KAZE RX-88</h3>
+        <p>Featherweight midnight mountain coupe tuned for effortless transition drifts.</p>
+      </div>
+      <div class="card cyan">
+        <div class="card-meta">266 KM/H • SYNTH REACTOR</div>
+        <h3>VANGUARD DMC-90</h3>
+        <p>Brushed retro-future wedge with rear window louvers & twin cold-plasma Nitrous reactors.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="soundtrack" class="section" style="padding-top:16px">
+    <div class="section-tag">BEAT-REACTIVE SYNTHWAVE AUDIO</div>
+    <h2>DUAL SOUNDTRACK EXPERIENCE</h2>
+    <div class="ost-strip">
+      <div>
+        <div class="card-meta">MENU & GARAGE SHOWROOM THEME</div>
+        <h3 style="font-size:20px;margin-bottom:6px">ULTRAWAVE — OCEANDRIVE</h3>
+        <p style="color:var(--muted);font-size:14px">
+          Plays automatically across the Main Menu, Garage Showroom, and Results while inspecting paint clearcoats.
+        </p>
+      </div>
+      <div>
+        <div class="card-meta">03:02 ACTIVE DRIFT RUN THEME</div>
+        <h3 style="font-size:20px;margin-bottom:6px">HEYSELCUK — SYNTH UNDER THE BRIDGE</h3>
+        <p style="color:var(--muted);font-size:14px">
+          Every district run lasts the exact duration of the song (`03:02`), driving beat-reactive sky light pillars.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens" class="section" style="padding-top:16px">
+    <div class="section-tag">CAPTURED IN ENGINE</div>
+    <h2>LIVE WEBGL & MOBILE GAMEPLAY</h2>
+    <div class="gallery">
+      <figure class="shot">
+        <img src="./assets/screens/motel_bay.png" alt="Midnight Motel Bay Wet Reflections" />
+        <figcaption class="shot-cap">Midnight Motel Bay — Wet Mirror Reflections & Steel Truss Bridge</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="./assets/screens/outrun_canyon.png" alt="Outrun Canyon 1984 Laser Grid" />
+        <figcaption class="shot-cap">Outrun Canyon 1984 — Wireframe Mountains & Laser Grid Valley</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="./assets/screens/neo_shinjuku.png" alt="Neo-Shinjuku 1989 Neon Blade Canyon" />
+        <figcaption class="shot-cap">Neo-Shinjuku 1989 — Skyscraper Canyon & Hanging Blade Signs</figcaption>
+      </figure>
+    </div>
+    <div class="cta-row" style="margin-top:34px;justify-content:center">
+      <a class="btn btn-play" href="./play/">LAUNCH GAME IN BROWSER ▶</a>
+    </div>
+  </section>
+
+  <footer>
+    Built by <span>AENROX STUDIOS</span> • Three.js + TypeScript + Rapier 3D Physics • Keyboard & Mobile Touch Controls
+  </footer>
+</body>
+</html>
